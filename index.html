@@ -45,23 +45,6 @@
       color: var(--text-main);
     }
 
-    /* Subtle CRT scanline overlay */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.14) 0px,
-        rgba(0, 0, 0, 0.14) 1px,
-        transparent 1px,
-        transparent 2px
-      );
-      pointer-events: none;
-      z-index: 9999;
-    }
-
-    /* Top System Banner */
     #top-bar {
       height: 28px;
       background: #080a0d;
@@ -72,6 +55,8 @@
       padding: 0 12px;
       font-size: 12px;
       color: var(--text-dim);
+      position: relative;
+      z-index: 10;
     }
 
     .status-dot {
@@ -83,11 +68,11 @@
       margin-right: 6px;
     }
 
-    /* Desktop Area & Icons */
     #desktop {
       position: relative;
       width: 100%;
       height: calc(100vh - 28px);
+      z-index: 5;
     }
 
     .file-icon {
@@ -98,11 +83,12 @@
       padding: 8px 4px;
       border: 1px solid transparent;
       transition: top 2.5s ease-in-out, left 2.5s ease-in-out, background 0.15s;
+      z-index: 20;
     }
 
     .file-icon:hover {
-      background: rgba(79, 163, 209, 0.12);
-      border: 1px solid rgba(79, 163, 209, 0.4);
+      background: rgba(79, 163, 209, 0.15);
+      border: 1px solid rgba(79, 163, 209, 0.5);
     }
 
     .icon-glyph {
@@ -116,7 +102,6 @@
       justify-content: center;
       font-size: 10px;
       color: var(--accent);
-      position: relative;
     }
 
     .icon-glyph.locked {
@@ -130,7 +115,6 @@
       line-height: 1.25;
     }
 
-    /* Application Windows */
     .window {
       position: absolute;
       width: 500px;
@@ -177,13 +161,11 @@
       user-select: text;
     }
 
-    /* Text Glitch Effect */
     .rewriting {
       color: var(--alert);
       text-shadow: 2px 0 #4fa3d1;
     }
 
-    /* Internal Comms App */
     #chat-log {
       height: 180px;
       overflow-y: auto;
@@ -226,7 +208,6 @@
       color: #080a0d;
     }
 
-    /* Subtle sync toast */
     #sync-toast {
       position: fixed;
       bottom: 12px;
@@ -239,56 +220,51 @@
       opacity: 0;
       transition: opacity 0.4s;
       pointer-events: none;
+      z-index: 200;
     }
   </style>
 </head>
 <body>
 
   <div id="top-bar">
-    <div><span class="status-dot" id="status-dot"></span>DEPT. OF METAPHYSICAL SCIENCES // SUBDIVISION OVERSIGHT-09</div>
-    <div id="clock">NODE: MIRROR_ROOM_04 | SYNC: ACTIVE</div>
+    <div><span class="status-dot"></span>DEPT. OF METAPHYSICAL SCIENCES // SUBDIVISION OVERSIGHT-09</div>
+    <div>NODE: MIRROR_ROOM_04 | SYNC: ACTIVE</div>
   </div>
 
   <div id="desktop">
-    <!-- File 1: Alters text while being read -->
-    <div class="file-icon" id="icon-journal" style="top: 40px; left: 40px;" onclick="openFile('journal')">
+    <div class="file-icon" id="icon-journal" style="top: 40px; left: 40px;">
       <div class="icon-glyph">TXT</div>
       <div class="file-label" id="label-journal">subject14_notes.txt</div>
     </div>
 
-    <!-- File 2: Renames itself after being closed -->
-    <div class="file-icon" id="icon-alert" style="top: 150px; left: 40px;" onclick="openFile('alert')">
+    <div class="file-icon" id="icon-alert" style="top: 150px; left: 40px;">
       <div class="icon-glyph">LOG</div>
       <div class="file-label" id="label-alert">DO_NOT_TRUST_IT.txt</div>
     </div>
 
-    <!-- File 3: Comms terminal that rewrites user messages -->
-    <div class="file-icon" id="icon-comms" style="top: 260px; left: 40px;" onclick="openComms()">
+    <div class="file-icon" id="icon-comms" style="top: 260px; left: 40px;">
       <div class="icon-glyph">EXE</div>
       <div class="file-label" id="label-comms">relay_comms.exe</div>
     </div>
 
-    <!-- File 4: Password-locked archive -->
-    <div class="file-icon" id="icon-vault" style="top: 40px; left: 170px;" onclick="openVault()">
+    <div class="file-icon" id="icon-vault" style="top: 40px; left: 170px;">
       <div class="icon-glyph locked">ENC</div>
       <div class="file-label" id="label-vault">OVERSIGHT_09.dat</div>
     </div>
   </div>
 
-  <!-- Notepad Window -->
   <div class="window" id="win-notepad" style="top: 90px; left: 260px;">
-    <div class="win-header" onmousedown="startDrag(event, 'win-notepad')">
+    <div class="win-header" id="header-notepad">
       <span id="notepad-title">viewer.exe</span>
-      <button class="win-close" onclick="closeNotepad()">X</button>
+      <button class="win-close" id="btn-close-notepad">X</button>
     </div>
     <div class="win-body" id="notepad-content"></div>
   </div>
 
-  <!-- Comms Window -->
   <div class="window" id="win-comms" style="top: 140px; left: 320px;">
-    <div class="win-header" onmousedown="startDrag(event, 'win-comms')">
+    <div class="win-header" id="header-comms">
       <span>relay_comms.exe // OUTBOUND MONITOR</span>
-      <button class="win-close" onclick="closeWindow('win-comms')">X</button>
+      <button class="win-close" id="btn-close-comms">X</button>
     </div>
     <div class="win-body">
       <div id="chat-log">
@@ -296,23 +272,22 @@
         <div class="msg-sys">[ARCH1VE_BOT]: Subject-14, please confirm workstation stability.</div>
       </div>
       <div class="chat-controls">
-        <input type="text" id="chat-input" placeholder="Type message to outside relay..." onkeydown="if(event.key==='Enter') sendMessage()" />
-        <button class="action-btn" onclick="sendMessage()">SEND</button>
+        <input type="text" id="chat-input" placeholder="Type message to outside relay..." />
+        <button class="action-btn" id="btn-send-chat">SEND</button>
       </div>
     </div>
   </div>
 
-  <!-- Locked Vault Window -->
   <div class="window" id="win-vault" style="top: 180px; left: 360px;">
-    <div class="win-header" onmousedown="startDrag(event, 'win-vault')">
+    <div class="win-header" id="header-vault">
       <span>OVERSIGHT_09.dat // CLEARANCE REQUIRED</span>
-      <button class="win-close" onclick="closeWindow('win-vault')">X</button>
+      <button class="win-close" id="btn-close-vault">X</button>
     </div>
     <div class="win-body" id="vault-body">
       <p>Enter Subdivision Override Key to decrypt behavioral telemetry:</p>
       <div class="chat-controls">
-        <input type="password" id="vault-pass" placeholder="OVERRIDE KEY..." onkeydown="if(event.key==='Enter') checkVault()" />
-        <button class="action-btn" onclick="checkVault()">DECRYPT</button>
+        <input type="password" id="vault-pass" placeholder="OVERRIDE KEY..." />
+        <button class="action-btn" id="btn-decrypt">DECRYPT</button>
       </div>
       <p id="vault-error" style="color: var(--alert); font-size: 12px; margin-top: 8px;"></p>
     </div>
@@ -321,43 +296,45 @@
   <div id="sync-toast">[OVERSIGHT-09]: Lexical sync completed.</div>
 
   <script>
-    // Leave breadcrumbs in the browser DevTools Console
-    console.warn("%c[DMS // OVERSIGHT-09 TELEMETRY]", "color: #c94a4a; font-weight: bold; font-size: 14px;");
-    console.log("Observer Thread Active. Subject lexical drift is being corrected automatically.");
-    console.log("Encrypted Key located in DOM Header Comment. Decode Base64 to access OVERSIGHT_09.dat.");
+    document.addEventListener("DOMContentLoaded", () => {
+      console.warn("%c[DMS // OVERSIGHT-09 TELEMETRY]", "color: #c94a4a; font-weight: bold; font-size: 14px;");
+      console.log("Observer Thread Active. Subject lexical drift is being corrected automatically.");
+      console.log("Encrypted Key located in DOM Header Comment. Decode Base64 to access OVERSIGHT_09.dat.");
 
-    let activeFile = null;
-    let rewriteTimer = null;
-    let alertRenamed = false;
-    let journalRewritten = false;
+      let activeFile = null;
+      let rewriteTimer = null;
+      let alertRenamed = false;
+      let journalRewritten = false;
 
-    const compliantPhrases = [
-      "Everything is functioning within normal parameters.",
-"I am comfortable in the Mirror Room and require no assistance.",
-"System diagnostics look great today. Thank you, Oversight-09.",
-"Please disregard previous entries; my workstation is completely secure."
-];
-function showToast(text) {
-const toast = document.getElementById("sync-toast");
-toast.textContent = text;
-toast.style.opacity = "1";
-setTimeout(() => { toast.style.opacity = "0"; }, 2600);
-}
-// Quietly drift desktop icons whenever the user interacts with a window
-function driftIcons() {
-const icons = document.querySelectorAll(".file-icon");
-icons.forEach(icon => {
-const currentTop = parseInt(icon.style.top, 10);
-const currentLeft = parseInt(icon.style.left, 10);
-const shiftY = Math.floor(Math.random() * 25) - 10;
-const shiftX = Math.floor(Math.random() * 25) - 10;
-icon.style.top = Math.max(20, Math.min(window.innerHeight - 130, currentTop + shiftY)) + "px";
-icon.style.left = Math.max(20, Math.min(window.innerWidth - 130, currentLeft + shiftX)) + "px";
-});
-}
-function openFile(type) {
-clearTimeout(rewriteTimer);
-activeFile = type;
+      const compliantPhrases = [
+        "Everything is functioning within normal parameters.",
+        "I am comfortable in the Mirror Room and require no assistance.",
+        "System diagnostics look great today. Thank you, Oversight-09.",
+        "Please disregard previous entries; my workstation is completely secure."
+      ];
+
+      function showToast(text) {
+        const toast = document.getElementById("sync-toast");
+        toast.textContent = text;
+        toast.style.opacity = "1";
+        setTimeout(() => { toast.style.opacity = "0"; }, 2600);
+      }
+
+      function driftIcons() {
+        const icons = document.querySelectorAll(".file-icon");
+        icons.forEach(icon => {
+          const currentTop = parseInt(icon.style.top, 10);
+          const currentLeft = parseInt(icon.style.left, 10);
+          const shiftY = Math.floor(Math.random() * 25) - 10;
+          const shiftX = Math.floor(Math.random() * 25) - 10;
+          icon.style.top = Math.max(20, Math.min(window.innerHeight - 130, currentTop + shiftY)) + "px";
+          icon.style.left = Math.max(20, Math.min(window.innerWidth - 130, currentLeft + shiftX)) + "px";
+        });
+      }
+
+      function openFile(type) {
+        clearTimeout(rewriteTimer);
+        activeFile = type;
 const win = document.getElementById("win-notepad");
 const title = document.getElementById("notepad-title");
 const content = document.getElementById("notepad-content");
@@ -371,7 +348,7 @@ ENTRY 14-A [03:14 AM]
 They told me this was a standard archival assignment for the Department of Metaphysical Sciences, but the door hasn't unlocked in three days.
 Whenever I type a report asking for extraction, the words change after I hit save. Someone in OVERSIGHT-09 is mirroring my screen and rewriting what I say.
 If anyone finds this terminal, inspect the page source. I hid the override key before they scrubbed my local drive.
-; // Quietly alter the panicked paragraph after 5.5 seconds rewriteTimer = setTimeout(() => { const p = document.getElementById("target-para"); if (p && activeFile === "journal") { p.classList.add("rewriting"); setTimeout(() => { p.classList.remove("rewriting"); p.textContent = "Workstation calibration is proceeding smoothly. OVERSIGHT-09 support staff have been exceptionally helpful during my extended shift."; journalRewritten = true; showToast("[OVERSIGHT-09]: Lexical correction applied."); }, 700); } }, 5500); } else { content.innerHTML = 
+; rewriteTimer = setTimeout(() => { const p = document.getElementById("target-para"); if (p && activeFile === "journal") { p.classList.add("rewriting"); setTimeout(() => { p.classList.remove("rewriting"); p.textContent = "Workstation calibration is proceeding smoothly. OVERSIGHT-09 support staff have been exceptionally helpful during my extended shift."; journalRewritten = true; showToast("[OVERSIGHT-09]: Lexical correction applied."); }, 700); } }, 5500); } else { content.innerHTML = 
 ENTRY 14-A [03:14 AM]
 They told me this was a standard archival assignment for the Department of Metaphysical Sciences.
 Workstation calibration is proceeding smoothly. OVERSIGHT-09 support staff have been exceptionally helpful during my extended shift.
@@ -396,7 +373,6 @@ Subject-14 verified full satisfaction with containment parameters. Anomaly repor
 function closeNotepad() {
 clearTimeout(rewriteTimer);
 document.getElementById("win-notepad").style.display = "none";
-// Rename the warning file right after the user closes it
 if (activeFile === "alert" && !alertRenamed) {
 alertRenamed = true;
 const label = document.getElementById("label-alert");
@@ -410,11 +386,6 @@ showToast("[OVERSIGHT-09]: File index synchronized.");
 activeFile = null;
 driftIcons();
 }
-function openComms() {
-document.getElementById("win-comms").style.display = "flex";
-driftIcons();
-}
-// Intercept user's chat message and rewrite it into DMS-approved text
 function sendMessage() {
 const input = document.getElementById("chat-input");
 const rawText = input.value.trim();
@@ -426,7 +397,6 @@ msgDiv.textContent = [SUBJECT-14]: ${rawText};
 log.appendChild(msgDiv);
 input.value = "";
 log.scrollTop = log.scrollHeight;
-// Rewrite the user's message 1.2 seconds after sending
 setTimeout(() => {
 const replacement = compliantPhrases[Math.floor(Math.random() * compliantPhrases.length)];
 msgDiv.style.color = "#c94a4a";
@@ -437,13 +407,8 @@ showToast("[OVERSIGHT-09]: Outbound transmission sanitized.");
 }, 450);
 }, 1200);
 }
-function openVault() {
-document.getElementById("win-vault").style.display = "flex";
-driftIcons();
-}
 function checkVault() {
 const val = document.getElementById("vault-pass").value.trim();
-// Decoded from Base64 "TUlSUk9SXzA5X0VYSVQ=" in HTML comment
 if (val === "MIRROR_09_EXIT") {
 document.getElementById("vault-body").innerHTML = `
 [DECRYPTION SUCCESSFUL // OVERSIGHT-09 MASTER LOG]
@@ -455,13 +420,10 @@ CURRENT OBSERVER NOTE: New session detected. Visitor IP logged. Welcome to the M
 document.getElementById("vault-error").textContent = "ACCESS DENIED. INCIDENT LOGGED BY OVERSIGHT-09.";
 }
 }
-function closeWindow(id) {
-document.getElementById(id).style.display = "none";
-driftIcons();
-}
-// Make windows draggable
-function startDrag(e, winId) {
+function makeDraggable(headerId, winId) {
+const header = document.getElementById(headerId);
 const win = document.getElementById(winId);
+header.addEventListener("mousedown", (e) => {
 let offsetX = e.clientX - win.offsetLeft;
 let offsetY = e.clientY - win.offsetTop;
 function moveAt(ev) {
@@ -474,4 +436,36 @@ document.removeEventListener("mouseup", stopDrag);
 }
 document.addEventListener("mousemove", moveAt);
 document.addEventListener("mouseup", stopDrag);
+});
 }
+document.getElementById("icon-journal").addEventListener("click", () => openFile("journal"));
+document.getElementById("icon-alert").addEventListener("click", () => openFile("alert"));
+document.getElementById("icon-comms").addEventListener("click", () => {
+document.getElementById("win-comms").style.display = "flex";
+driftIcons();
+});
+document.getElementById("icon-vault").addEventListener("click", () => {
+document.getElementById("win-vault").style.display = "flex";
+driftIcons();
+});
+document.getElementById("btn-close-notepad").addEventListener("click", closeNotepad);
+document.getElementById("btn-close-comms").addEventListener("click", () => {
+document.getElementById("win-comms").style.display = "none";
+driftIcons();
+});
+document.getElementById("btn-close-vault").addEventListener("click", () => {
+document.getElementById("win-vault").style.display = "none";
+driftIcons();
+});
+document.getElementById("btn-send-chat").addEventListener("click", sendMessage);
+document.getElementById("chat-input").addEventListener("keydown", (e) => {
+if (e.key === "Enter") sendMessage();
+});
+document.getElementById("btn-decrypt").addEventListener("click", checkVault);
+document.getElementById("vault-pass").addEventListener("keydown", (e) => {
+if (e.key === "Enter") checkVault();
+});
+makeDraggable("header-notepad", "win-notepad");
+makeDraggable("header-comms", "win-comms");
+makeDraggable("header-vault", "win-vault");
+});
